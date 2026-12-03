@@ -228,6 +228,7 @@ export const AssetsManagerView: React.FC = () => {
                         <img
                           src={wrapping.frontImageUrl}
                           alt={`${wrapping.name} depan`}
+                          style={{ opacity: wrapping.frontLayerOpacity ?? 1 }}
                           className="absolute inset-0 w-full h-full object-contain p-3 z-[2]"
                           loading="lazy"
                         />
@@ -243,6 +244,10 @@ export const AssetsManagerView: React.FC = () => {
                         </span>
                         <span className="text-xs text-muted-foreground">harga dasar</span>
                       </div>
+
+                      <p className="text-xs text-muted-foreground mt-1 tabular-nums">
+                        Opasitas depan {Math.round((wrapping.frontLayerOpacity ?? 1) * 100)}%
+                      </p>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-border min-w-0">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, Layers } from 'lucide-react';
+import { AlertTriangle, Layers, RotateCcw } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -9,6 +9,7 @@ import { ImageDimensions } from '../../utils/imageValidator';
 import { ImageUploaderField } from '../common/ImageUploaderField';
 import { ResponsiveFormContainer } from '../common/ResponsiveFormContainer';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { RupiahInput } from '../ui/rupiah-input';
@@ -22,6 +23,10 @@ const wrappingSchema = z.object({
     .min(0, 'Harga tidak boleh negatif'),
   backImageUrl: z.string().trim().min(1, 'Gambar layer belakang wajib diisi'),
   frontImageUrl: z.string().trim().min(1, 'Gambar layer depan wajib diisi'),
+  frontLayerOpacity: z
+    .number({ error: 'Opasitas lapisan depan wajib berupa angka' })
+    .min(0, 'Opasitas minimal 0')
+    .max(1, 'Opasitas maksimal 1'),
   isActive: z.boolean(),
 });
 
@@ -37,7 +42,6 @@ export const WrappingFormModal: React.FC = () => {
     flowers,
   } = useAdmin();
 
-  const [frontOpacity, setFrontOpacity] = useState<number>(85);
   const [backDims, setBackDims] = useState<ImageDimensions | null>(null);
   const [frontDims, setFrontDims] = useState<ImageDimensions | null>(null);
 
@@ -45,6 +49,7 @@ export const WrappingFormModal: React.FC = () => {
     register,
     control,
     watch,
+    setValue,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -55,19 +60,23 @@ export const WrappingFormModal: React.FC = () => {
       basePrice: 25000,
       backImageUrl: '',
       frontImageUrl: '',
+      frontLayerOpacity: 1,
       isActive: true,
     },
   });
 
   useEffect(() => {
     if (!isWrappingModalOpen) return;
-    setFrontOpacity(85);
     if (editingWrapping) {
       reset({
         name: editingWrapping.name,
         basePrice: editingWrapping.basePrice,
         backImageUrl: editingWrapping.backImageUrl,
         frontImageUrl: editingWrapping.frontImageUrl,
+        frontLayerOpacity:
+          typeof editingWrapping.frontLayerOpacity === 'number'
+            ? editingWrapping.frontLayerOpacity
+            : 1,
         isActive: editingWrapping.isActive,
       });
     } else {
@@ -76,6 +85,7 @@ export const WrappingFormModal: React.FC = () => {
         basePrice: 25000,
         backImageUrl: '',
         frontImageUrl: '',
+        frontLayerOpacity: 1,
         isActive: true,
       });
     }
@@ -83,6 +93,7 @@ export const WrappingFormModal: React.FC = () => {
 
   const backImageUrl = watch('backImageUrl');
   const frontImageUrl = watch('frontImageUrl');
+  const frontLayerOpacity = watch('frontLayerOpacity') ?? 1;
   const sampleFlower = flowers.find((f) => f.isActive) || flowers[0];
 
   const hasDimensionMismatch =
@@ -96,6 +107,7 @@ export const WrappingFormModal: React.FC = () => {
         basePrice: values.basePrice,
         backImageUrl: values.backImageUrl.trim(),
         frontImageUrl: values.frontImageUrl.trim(),
+        frontLayerOpacity: Number(values.frontLayerOpacity.toFixed(2)),
         isActive: values.isActive,
       };
       if (editingWrapping) {
@@ -233,7 +245,7 @@ export const WrappingFormModal: React.FC = () => {
                   <img
                     src={frontImageUrl}
                     alt="Layer depan"
-                    style={{ opacity: frontOpacity / 100 }}
+                    style={{ opacity: frontLayerOpacity }}
                     className="absolute inset-0 w-full h-full object-contain p-3 z-[3] transition-opacity"
                   />
                 )}
@@ -245,18 +257,50 @@ export const WrappingFormModal: React.FC = () => {
               </div>
 
               <div className="space-y-2 pt-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground font-medium">Opasitas layer depan</span>
-                  <span className="text-muted-foreground tabular-nums">{frontOpacity}%</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-muted-foreground font-medium">
+                    Opasitas lapisan depan
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-foreground font-medium tabular-nums">
+                      {Math.round(frontLayerOpacity * 100)}% ({frontLayerOpacity.toFixed(2)})
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={frontLayerOpacity === 1}
+                      onClick={() =>
+                        setValue('frontLayerOpacity', 1, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
+                      className="h-6 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+                      title="Reset ke 100%"
+                    >
+                      <RotateCcw className="w-3 h-3 mr-1" />
+                      100%
+                    </Button>
+                  </div>
                 </div>
                 <Slider
                   min={0}
-                  max={100}
-                  step={5}
-                  value={[frontOpacity]}
-                  onValueChange={(vals) => setFrontOpacity(vals[0] ?? 85)}
-                  aria-label="Opasitas layer depan"
+                  max={1}
+                  step={0.05}
+                  value={[frontLayerOpacity]}
+                  onValueChange={(vals) =>
+                    setValue(
+                      'frontLayerOpacity',
+                      Number((vals[0] ?? 1).toFixed(2)),
+                      { shouldDirty: true, shouldValidate: true }
+                    )
+                  }
+                  aria-label="Opasitas lapisan depan"
                 />
+                {errors.frontLayerOpacity && (
+                  <p className="text-xs text-destructive">{errors.frontLayerOpacity.message}</p>
+                )}
               </div>
             </div>
 

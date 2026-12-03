@@ -102,12 +102,15 @@ export interface WrappingAssetItem {
   name: string;
   frontImageUrl: string;
   backImageUrl: string;
+  frontLayerOpacity: number;
   basePrice: number;
   isActive: boolean;
   updatedAt: string;
 }
 
 export type WrappingAssetFormPayload = Omit<WrappingAssetItem, 'id' | 'updatedAt'>;
+export type CreateWrappingPayload = WrappingAssetFormPayload;
+export type UpdateWrappingPayload = WrappingAssetFormPayload;
 
 export interface KatalogFlowerComposition {
   name: string;

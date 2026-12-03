@@ -7,6 +7,18 @@ import {
 } from '../types/admin.types';
 import { apiClient } from './apiClient';
 
+function normalizeWrappingAsset(item: WrappingAssetItem): WrappingAssetItem {
+  const rawOpacity = item.frontLayerOpacity;
+  const frontLayerOpacity =
+    typeof rawOpacity === 'number' && !Number.isNaN(rawOpacity)
+      ? Math.min(1, Math.max(0, rawOpacity))
+      : 1;
+  return {
+    ...item,
+    frontLayerOpacity,
+  };
+}
+
 class AssetAdminService {
   // Flowers
   public async getFlowers(): Promise<FlowerAssetItem[]> {
@@ -37,11 +49,13 @@ class AssetAdminService {
 
   // Wrappings
   public async getWrappings(): Promise<WrappingAssetItem[]> {
-    return apiClient.get<WrappingAssetItem[]>(env.adminWrappingsApiUrl);
+    const items = await apiClient.get<WrappingAssetItem[]>(env.adminWrappingsApiUrl);
+    return items.map(normalizeWrappingAsset);
   }
 
   public async createWrapping(payload: WrappingAssetFormPayload): Promise<WrappingAssetItem> {
-    return apiClient.post<WrappingAssetItem>(env.adminWrappingsApiUrl, payload);
+    const created = await apiClient.post<WrappingAssetItem>(env.adminWrappingsApiUrl, payload);
+    return normalizeWrappingAsset(created);
   }
 
   public async updateWrapping(
@@ -49,12 +63,14 @@ class AssetAdminService {
     payload: WrappingAssetFormPayload
   ): Promise<WrappingAssetItem> {
     const url = env.adminWrappingsApiUrl ? `${env.adminWrappingsApiUrl}/${id}` : null;
-    return apiClient.put<WrappingAssetItem>(url, payload);
+    const updated = await apiClient.put<WrappingAssetItem>(url, payload);
+    return normalizeWrappingAsset(updated);
   }
 
   public async toggleWrappingStatus(id: string, isActive: boolean): Promise<WrappingAssetItem> {
     const url = env.adminWrappingsApiUrl ? `${env.adminWrappingsApiUrl}/${id}/status` : null;
-    return apiClient.patch<WrappingAssetItem>(url, { isActive });
+    const updated = await apiClient.patch<WrappingAssetItem>(url, { isActive });
+    return normalizeWrappingAsset(updated);
   }
 
   public async deleteWrapping(id: string): Promise<void> {
