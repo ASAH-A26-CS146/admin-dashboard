@@ -14,12 +14,17 @@ import {
   AdminStoreSettings,
   AdminStoreSettingsPayload,
   AssetsSubTab,
+  CanvasElementAssetType,
+  FillerAssetFormPayload,
+  FillerAssetItem,
   FlowerAssetFormPayload,
   FlowerAssetItem,
   KatalogProduct,
   KatalogProductFormPayload,
   MediaUploadFolder,
   MediaUploadResponse,
+  OtherAssetFormPayload,
+  OtherAssetItem,
   WorkshopSession,
   WorkshopSessionFormPayload,
   WrappingAssetFormPayload,
@@ -39,9 +44,14 @@ interface AdminContextValue {
   setAssetsSubTab: (tab: AssetsSubTab) => void;
 
   isFlowerModalOpen: boolean;
-  editingFlower: FlowerAssetItem | null;
+  flowerModalAssetType: CanvasElementAssetType;
+  editingFlower: FlowerAssetItem | FillerAssetItem | OtherAssetItem | null;
   openCreateFlowerModal: () => void;
   openEditFlowerModal: (flower: FlowerAssetItem) => void;
+  openCreateFillerModal: () => void;
+  openEditFillerModal: (filler: FillerAssetItem) => void;
+  openCreateOtherModal: () => void;
+  openEditOtherModal: (other: OtherAssetItem) => void;
   closeFlowerModal: () => void;
 
   isWrappingModalOpen: boolean;
@@ -63,6 +73,8 @@ interface AdminContextValue {
   closeWorkshopModal: () => void;
 
   flowers: FlowerAssetItem[];
+  fillers: FillerAssetItem[];
+  others: OtherAssetItem[];
   wrappings: WrappingAssetItem[];
   catalogProducts: KatalogProduct[];
   workshops: WorkshopSession[];
@@ -76,6 +88,16 @@ interface AdminContextValue {
   updateFlower: (id: string, payload: FlowerAssetFormPayload) => Promise<void>;
   toggleFlowerStatus: (id: string, isActive: boolean) => Promise<void>;
   deleteFlower: (id: string) => Promise<void>;
+
+  createFiller: (payload: FillerAssetFormPayload) => Promise<void>;
+  updateFiller: (id: string, payload: FillerAssetFormPayload) => Promise<void>;
+  toggleFillerStatus: (id: string, isActive: boolean) => Promise<void>;
+  deleteFiller: (id: string) => Promise<void>;
+
+  createOther: (payload: OtherAssetFormPayload) => Promise<void>;
+  updateOther: (id: string, payload: OtherAssetFormPayload) => Promise<void>;
+  toggleOtherStatus: (id: string, isActive: boolean) => Promise<void>;
+  deleteOther: (id: string) => Promise<void>;
 
   createWrapping: (payload: WrappingAssetFormPayload) => Promise<void>;
   updateWrapping: (id: string, payload: WrappingAssetFormPayload) => Promise<void>;
@@ -105,7 +127,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [assetsSubTab, setAssetsSubTab] = useState<AssetsSubTab>('flowers');
 
   const [isFlowerModalOpen, setIsFlowerModalOpen] = useState(false);
-  const [editingFlower, setEditingFlower] = useState<FlowerAssetItem | null>(null);
+  const [flowerModalAssetType, setFlowerModalAssetType] = useState<CanvasElementAssetType>('flower');
+  const [editingFlower, setEditingFlower] = useState<
+    FlowerAssetItem | FillerAssetItem | OtherAssetItem | null
+  >(null);
 
   const [isWrappingModalOpen, setIsWrappingModalOpen] = useState(false);
   const [editingWrapping, setEditingWrapping] = useState<WrappingAssetItem | null>(null);
@@ -117,6 +142,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [editingWorkshop, setEditingWorkshop] = useState<WorkshopSession | null>(null);
 
   const [flowers, setFlowers] = useState<FlowerAssetItem[]>([]);
+  const [fillers, setFillers] = useState<FillerAssetItem[]>([]);
+  const [others, setOthers] = useState<OtherAssetItem[]>([]);
   const [wrappings, setWrappings] = useState<WrappingAssetItem[]>([]);
   const [catalogProducts, setCatalogProducts] = useState<KatalogProduct[]>([]);
   const [workshops, setWorkshops] = useState<WorkshopSession[]>([]);
@@ -129,14 +156,18 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setIsLoadingData(true);
     setDataError(null);
     try {
-      const [flw, wrp, cat, ws, stg] = await Promise.all([
+      const [flw, flr, oth, wrp, cat, ws, stg] = await Promise.all([
         assetAdminService.getFlowers(),
+        assetAdminService.getFillers(),
+        assetAdminService.getOthers(),
         assetAdminService.getWrappings(),
         catalogAdminService.getCatalogProducts(),
         workshopAdminService.getWorkshops(),
         settingsAdminService.getSettings(),
       ]);
       setFlowers(flw);
+      setFillers(flr);
+      setOthers(oth);
       setWrappings(wrp);
       setCatalogProducts(cat);
       setWorkshops(ws);
@@ -194,12 +225,42 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const openCreateFlowerModal = () => {
     setActiveSection('assets');
     setAssetsSubTab('flowers');
+    setFlowerModalAssetType('flower');
     setEditingFlower(null);
     setIsFlowerModalOpen(true);
   };
 
   const openEditFlowerModal = (flower: FlowerAssetItem) => {
+    setFlowerModalAssetType('flower');
     setEditingFlower(flower);
+    setIsFlowerModalOpen(true);
+  };
+
+  const openCreateFillerModal = () => {
+    setActiveSection('assets');
+    setAssetsSubTab('fillers');
+    setFlowerModalAssetType('filler');
+    setEditingFlower(null);
+    setIsFlowerModalOpen(true);
+  };
+
+  const openEditFillerModal = (filler: FillerAssetItem) => {
+    setFlowerModalAssetType('filler');
+    setEditingFlower(filler);
+    setIsFlowerModalOpen(true);
+  };
+
+  const openCreateOtherModal = () => {
+    setActiveSection('assets');
+    setAssetsSubTab('others');
+    setFlowerModalAssetType('other');
+    setEditingFlower(null);
+    setIsFlowerModalOpen(true);
+  };
+
+  const openEditOtherModal = (other: OtherAssetItem) => {
+    setFlowerModalAssetType('other');
+    setEditingFlower(other);
     setIsFlowerModalOpen(true);
   };
 
@@ -280,6 +341,56 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     await assetAdminService.deleteFlower(id);
     setFlowers((prev) => prev.filter((item) => item.id !== id));
     toast.success(target ? `Aset bunga "${target.name}" dihapus.` : 'Aset bunga dihapus.');
+  };
+
+  const createFiller = async (payload: FillerAssetFormPayload) => {
+    const created = await assetAdminService.createFiller(payload);
+    setFillers((prev) => [created, ...prev]);
+    toast.success(`Aset filler "${created.name}" berhasil ditambahkan.`);
+  };
+
+  const updateFiller = async (id: string, payload: FillerAssetFormPayload) => {
+    const updated = await assetAdminService.updateFiller(id, payload);
+    setFillers((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    toast.success(`Perubahan filler "${updated.name}" disimpan.`);
+  };
+
+  const toggleFillerStatus = async (id: string, isActive: boolean) => {
+    const updated = await assetAdminService.toggleFillerStatus(id, isActive);
+    setFillers((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    toast.success(`${updated.name} kini ${isActive ? 'aktif' : 'nonaktif'} di kanvas customer.`);
+  };
+
+  const deleteFiller = async (id: string) => {
+    const target = fillers.find((f) => f.id === id);
+    await assetAdminService.deleteFiller(id);
+    setFillers((prev) => prev.filter((item) => item.id !== id));
+    toast.success(target ? `Aset filler "${target.name}" dihapus.` : 'Aset filler dihapus.');
+  };
+
+  const createOther = async (payload: OtherAssetFormPayload) => {
+    const created = await assetAdminService.createOther(payload);
+    setOthers((prev) => [created, ...prev]);
+    toast.success(`Aset other "${created.name}" berhasil ditambahkan.`);
+  };
+
+  const updateOther = async (id: string, payload: OtherAssetFormPayload) => {
+    const updated = await assetAdminService.updateOther(id, payload);
+    setOthers((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    toast.success(`Perubahan aset "${updated.name}" disimpan.`);
+  };
+
+  const toggleOtherStatus = async (id: string, isActive: boolean) => {
+    const updated = await assetAdminService.toggleOtherStatus(id, isActive);
+    setOthers((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    toast.success(`${updated.name} kini ${isActive ? 'aktif' : 'nonaktif'} di kanvas customer.`);
+  };
+
+  const deleteOther = async (id: string) => {
+    const target = others.find((o) => o.id === id);
+    await assetAdminService.deleteOther(id);
+    setOthers((prev) => prev.filter((item) => item.id !== id));
+    toast.success(target ? `Aset other "${target.name}" dihapus.` : 'Aset other dihapus.');
   };
 
   const createWrapping = async (payload: WrappingAssetFormPayload) => {
@@ -380,9 +491,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         assetsSubTab,
         setAssetsSubTab,
         isFlowerModalOpen,
+        flowerModalAssetType,
         editingFlower,
         openCreateFlowerModal,
         openEditFlowerModal,
+        openCreateFillerModal,
+        openEditFillerModal,
+        openCreateOtherModal,
+        openEditOtherModal,
         closeFlowerModal,
         isWrappingModalOpen,
         editingWrapping,
@@ -400,6 +516,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         openEditWorkshopModal,
         closeWorkshopModal,
         flowers,
+        fillers,
+        others,
         wrappings,
         catalogProducts,
         workshops,
@@ -411,6 +529,14 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         updateFlower,
         toggleFlowerStatus,
         deleteFlower,
+        createFiller,
+        updateFiller,
+        toggleFillerStatus,
+        deleteFiller,
+        createOther,
+        updateOther,
+        toggleOtherStatus,
+        deleteOther,
         createWrapping,
         updateWrapping,
         toggleWrappingStatus,

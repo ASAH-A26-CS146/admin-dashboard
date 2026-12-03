@@ -54,6 +54,16 @@ function createEnvConfig(): AdminAppEnvConfig {
     apiBaseUrl,
     '/admin/assets/flowers'
   );
+  const adminFillersApiUrl = resolveEndpointUrl(
+    import.meta.env.VITE_ADMIN_FILLERS_API_URL,
+    apiBaseUrl,
+    '/admin/assets/fillers'
+  );
+  const adminOthersApiUrl = resolveEndpointUrl(
+    import.meta.env.VITE_ADMIN_OTHERS_API_URL,
+    apiBaseUrl,
+    '/admin/assets/others'
+  );
   const adminWrappingsApiUrl = resolveEndpointUrl(
     import.meta.env.VITE_ADMIN_WRAPPINGS_API_URL,
     apiBaseUrl,
@@ -89,6 +99,8 @@ function createEnvConfig(): AdminAppEnvConfig {
     apiBaseUrl,
     adminAuthApiUrl,
     adminFlowersApiUrl,
+    adminFillersApiUrl,
+    adminOthersApiUrl,
     adminWrappingsApiUrl,
     adminCatalogApiUrl,
     adminWorkshopsApiUrl,

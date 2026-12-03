@@ -38,9 +38,11 @@ Semua perubahan yang dilakukan di dashboard ini langsung terhubung ke Backend RE
 - **Ringkasan & Analitik Toko**
   Menampilkan ringkasan jumlah aset aktif, grafik distribusi kategori katalog (*donut chart*), indikator kesiapan konten (*content readiness gauge*), serta pintasan cepat menuju modul pengelolaan.
 - **Manajemen Aset Kanvas**
-  Kelola dua komponen utama kanvas interaktif:
+  Kelola empat kategori komponen kanvas interaktif:
   - **Elemen Bunga**: atur nama, harga satuan, tinggi default di kanvas (`defaultHeightPx`), status aktif, dan gambar berlatar transparan.
-  - **Kertas Wrapping**: atur harga dasar serta gambar dua lapis (lapisan depan dan belakang) agar buket terlihat realistis di kanvas.
+  - **Fillers**: atur daun atau bunga pelengkap dengan tinggi default kanvas `140 px`, harga per tangkai, dan gambar transparan.
+  - **Others**: atur aksesori tambahan (pita, topper, boneka mini, dsb.) dengan tinggi default kanvas `120 px`, harga per item, dan gambar transparan.
+  - **Kertas Wrapping**: atur harga dasar, opasitas lapisan depan (`frontLayerOpacity` `0`–`1`), serta gambar dua lapis (lapisan depan dan belakang) agar buket terlihat realistis di kanvas.
 - **Manajemen Katalog Produk**
   Tambah, ubah, dan nonaktifkan koleksi buket siap pesan lengkap dengan harga normal, harga diskon, *slug*, kategori, *occasion*, tag pencarian, komposisi bunga, warna *wrapping*, dan ukuran. Data katalog ini juga dipakai sebagai referensi rekomendasi AI.
 - **Manajemen Workshop**
@@ -157,6 +159,8 @@ Semua variabel environment wajib diawali dengan `VITE_` agar terbaca oleh Vite. 
 | `VITE_API_TIMEOUT_MS` | Tidak | Batas waktu *timeout* request dalam milidetik (`1000`–`60000`, default: `15000`) |
 | `VITE_ADMIN_AUTH_API_URL` | Tidak | *Override* endpoint autentikasi (default: `<BASE_URL>/admin/auth`) |
 | `VITE_ADMIN_FLOWERS_API_URL` | Tidak | *Override* endpoint aset bunga (default: `<BASE_URL>/admin/assets/flowers`) |
+| `VITE_ADMIN_FILLERS_API_URL` | Tidak | *Override* endpoint aset fillers (default: `<BASE_URL>/admin/assets/fillers`) |
+| `VITE_ADMIN_OTHERS_API_URL` | Tidak | *Override* endpoint aset others (default: `<BASE_URL>/admin/assets/others`) |
 | `VITE_ADMIN_WRAPPINGS_API_URL` | Tidak | *Override* endpoint aset wrapping (default: `<BASE_URL>/admin/assets/wrappings`) |
 | `VITE_ADMIN_CATALOG_API_URL` | Tidak | *Override* endpoint katalog produk (default: `<BASE_URL>/admin/catalog`) |
 | `VITE_ADMIN_WORKSHOPS_API_URL` | Tidak | *Override* endpoint workshop (default: `<BASE_URL>/admin/workshops`) |
@@ -194,7 +198,9 @@ Seluruh endpoint (kecuali login) menyertakan header `Authorization: Bearer <toke
 | --- | --- | --- |
 | **Autentikasi** | `/admin/auth/login`, `/me`, `/logout` | Login admin, validasi sesi aktif, dan logout |
 | **Aset Bunga** | `/admin/assets/flowers` | CRUD elemen bunga untuk kanvas |
-| **Aset Wrapping** | `/admin/assets/wrappings` | CRUD kertas *wrapping* depan & belakang |
+| **Aset Fillers** | `/admin/assets/fillers` | CRUD elemen filler untuk kanvas (default tinggi `140 px`) |
+| **Aset Others** | `/admin/assets/others` | CRUD elemen pelengkap/aksesori untuk kanvas (default tinggi `120 px`) |
+| **Aset Wrapping** | `/admin/assets/wrappings` | CRUD kertas *wrapping* depan & belakang beserta `frontLayerOpacity` |
 | **Katalog** | `/admin/catalog` | CRUD produk buket siap pesan |
 | **Workshop** | `/admin/workshops` | CRUD jadwal kelas merangkai bunga |
 | **Pengaturan** | `/admin/settings` | Ambil & perbarui profil toko, aturan harga AI, dan ChatBot |

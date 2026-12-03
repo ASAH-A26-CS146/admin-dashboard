@@ -15,6 +15,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ isDesktop, onOpenMobileMen
     activeSection,
     assetsSubTab,
     openCreateFlowerModal,
+    openCreateFillerModal,
+    openCreateOtherModal,
     openCreateWrappingModal,
     openCreateCatalogModal,
     openCreateWorkshopModal,
@@ -34,6 +36,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ isDesktop, onOpenMobileMen
           mobileLabel: 'Tambah',
           desktopLabel: 'Tambah wrapping',
           onClick: openCreateWrappingModal,
+        };
+      }
+      if (assetsSubTab === 'fillers') {
+        return {
+          mobileLabel: 'Tambah',
+          desktopLabel: 'Tambah filler',
+          onClick: openCreateFillerModal,
+        };
+      }
+      if (assetsSubTab === 'others') {
+        return {
+          mobileLabel: 'Tambah',
+          desktopLabel: 'Tambah other',
+          onClick: openCreateOtherModal,
         };
       }
       return {

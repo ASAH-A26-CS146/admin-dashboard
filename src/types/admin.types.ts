@@ -5,6 +5,8 @@ export interface AdminAppEnvConfig {
   apiBaseUrl: string | null;
   adminAuthApiUrl: string | null;
   adminFlowersApiUrl: string | null;
+  adminFillersApiUrl: string | null;
+  adminOthersApiUrl: string | null;
   adminWrappingsApiUrl: string | null;
   adminCatalogApiUrl: string | null;
   adminWorkshopsApiUrl: string | null;
@@ -20,7 +22,9 @@ export type AdminNavigationSection =
   | 'workshops'
   | 'settings';
 
-export type AssetsSubTab = 'flowers' | 'wrappings';
+export type AssetsSubTab = 'flowers' | 'fillers' | 'others' | 'wrappings';
+
+export type CanvasElementAssetType = 'flower' | 'filler' | 'other';
 
 export interface ApiResponseEnvelope<T> {
   success: boolean;
@@ -96,6 +100,32 @@ export interface FlowerAssetItem {
 }
 
 export type FlowerAssetFormPayload = Omit<FlowerAssetItem, 'id' | 'updatedAt'>;
+
+export interface FillerAssetItem {
+  id: string;
+  name: string;
+  imageUrl: string;
+  thumbnailUrl: string | null;
+  unitPrice: number;
+  defaultHeightPx: number;
+  isActive: boolean;
+  updatedAt: string;
+}
+
+export type FillerAssetFormPayload = Omit<FillerAssetItem, 'id' | 'updatedAt'>;
+
+export interface OtherAssetItem {
+  id: string;
+  name: string;
+  imageUrl: string;
+  thumbnailUrl: string | null;
+  unitPrice: number;
+  defaultHeightPx: number;
+  isActive: boolean;
+  updatedAt: string;
+}
+
+export type OtherAssetFormPayload = Omit<OtherAssetItem, 'id' | 'updatedAt'>;
 
 export interface WrappingAssetItem {
   id: string;

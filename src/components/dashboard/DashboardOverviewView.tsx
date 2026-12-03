@@ -37,6 +37,8 @@ export const DashboardOverviewView: React.FC = () => {
   const {
     admin,
     flowers,
+    fillers,
+    others,
     wrappings,
     catalogProducts,
     workshops,
@@ -53,14 +55,15 @@ export const DashboardOverviewView: React.FC = () => {
 
   const metrics = useMemo(() => {
     const activeFlowers = flowers.filter((f) => f.isActive);
+    const activeFillers = fillers.filter((f) => f.isActive);
+    const activeOthers = others.filter((o) => o.isActive);
     const activeWrappings = wrappings.filter((w) => w.isActive);
     const activeCatalog = catalogProducts.filter((c) => c.isActive);
     const activeWorkshops = workshops.filter((ws) => ws.isActive);
 
-    const avgFlowerPrice =
-      flowers.length > 0
-        ? Math.round(flowers.reduce((sum, f) => sum + f.unitPrice, 0) / flowers.length)
-        : 0;
+    const totalFloralElementsCount = flowers.length + fillers.length + others.length;
+    const activeFloralElementsCount =
+      activeFlowers.length + activeFillers.length + activeOthers.length;
 
     const minWrappingPrice =
       wrappings.length > 0 ? Math.min(...wrappings.map((w) => w.basePrice)) : 0;
@@ -95,18 +98,24 @@ export const DashboardOverviewView: React.FC = () => {
       .sort((a, b) => b.count - a.count);
 
     const totalAllItems =
-      flowers.length + wrappings.length + catalogProducts.length + workshops.length;
+      totalFloralElementsCount + wrappings.length + catalogProducts.length + workshops.length;
     const totalActiveItems =
-      activeFlowers.length + activeWrappings.length + activeCatalog.length + activeWorkshops.length;
+      activeFloralElementsCount +
+      activeWrappings.length +
+      activeCatalog.length +
+      activeWorkshops.length;
     const overallActivePercent =
       totalAllItems > 0 ? Math.round((totalActiveItems / totalAllItems) * 100) : 0;
 
     const moduleReadiness = [
       {
-        label: 'Aset bunga',
-        active: activeFlowers.length,
-        total: flowers.length,
-        percent: flowers.length > 0 ? Math.round((activeFlowers.length / flowers.length) * 100) : 0,
+        label: 'Elemen kanvas (bunga, fillers, others)',
+        active: activeFloralElementsCount,
+        total: totalFloralElementsCount,
+        percent:
+          totalFloralElementsCount > 0
+            ? Math.round((activeFloralElementsCount / totalFloralElementsCount) * 100)
+            : 0,
       },
       {
         label: 'Varian wrapping',
@@ -135,10 +144,13 @@ export const DashboardOverviewView: React.FC = () => {
 
     return {
       activeFlowersCount: activeFlowers.length,
+      activeFillersCount: activeFillers.length,
+      activeOthersCount: activeOthers.length,
+      totalFloralElementsCount,
+      activeFloralElementsCount,
       activeWrappingsCount: activeWrappings.length,
       activeCatalogCount: activeCatalog.length,
       activeWorkshopsCount: activeWorkshops.length,
-      avgFlowerPrice,
       minWrappingPrice,
       promoCount,
       minWorkshopPrice,
@@ -150,7 +162,7 @@ export const DashboardOverviewView: React.FC = () => {
       overallActivePercent,
       moduleReadiness,
     };
-  }, [flowers, wrappings, catalogProducts, workshops]);
+  }, [flowers, fillers, others, wrappings, catalogProducts, workshops]);
 
   if (isLoadingData && !settings) {
     return <EmptyOrErrorState mode="loading" skeletonCount={4} />;
@@ -199,20 +211,20 @@ export const DashboardOverviewView: React.FC = () => {
                 <Flower2 className="w-4 h-4" />
               </div>
               <span className="text-xs sm:text-[13px] font-medium text-muted-foreground leading-snug break-words min-w-0">
-                Aset bunga
+                Aset bunga & pelengkap
               </span>
             </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 min-w-0">
               <span className="text-xl sm:text-2xl font-semibold text-foreground tabular-nums leading-none">
-                {metrics.activeFlowersCount}
+                {metrics.activeFloralElementsCount}
               </span>
               <span className="text-xs text-muted-foreground whitespace-nowrap">
-                dari {flowers.length} jenis
+                dari {metrics.totalFloralElementsCount} elemen
               </span>
             </div>
           </div>
           <div className="mt-2 pt-2 border-t border-border text-xs text-muted-foreground leading-normal break-words tabular-nums">
-            Rata-rata {formatRupiah(metrics.avgFlowerPrice)} per tangkai
+            {metrics.activeFlowersCount} bunga, {metrics.activeFillersCount} filler, {metrics.activeOthersCount} other
           </div>
         </Card>
 
@@ -327,7 +339,7 @@ export const DashboardOverviewView: React.FC = () => {
               className="w-full justify-start text-left"
             >
               <Plus className="w-4 h-4 text-primary" />
-              <span>Tambah bunga</span>
+              <span>Tambah aset kanvas</span>
             </Button>
             <Button
               type="button"

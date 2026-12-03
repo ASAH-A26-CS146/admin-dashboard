@@ -1,11 +1,30 @@
 import { env } from '../config/env';
 import {
+  FillerAssetFormPayload,
+  FillerAssetItem,
   FlowerAssetFormPayload,
   FlowerAssetItem,
+  OtherAssetFormPayload,
+  OtherAssetItem,
   WrappingAssetFormPayload,
   WrappingAssetItem,
 } from '../types/admin.types';
 import { apiClient } from './apiClient';
+
+function normalizeCanvasElement<T extends { defaultHeightPx?: number }>(
+  item: T,
+  fallbackHeight: number
+): T {
+  const rawHeight = item.defaultHeightPx;
+  const defaultHeightPx =
+    typeof rawHeight === 'number' && !Number.isNaN(rawHeight) && rawHeight > 0
+      ? rawHeight
+      : fallbackHeight;
+  return {
+    ...item,
+    defaultHeightPx,
+  };
+}
 
 function normalizeWrappingAsset(item: WrappingAssetItem): WrappingAssetItem {
   const rawOpacity = item.frontLayerOpacity;
@@ -44,6 +63,93 @@ class AssetAdminService {
 
   public async deleteFlower(id: string): Promise<void> {
     const url = env.adminFlowersApiUrl ? `${env.adminFlowersApiUrl}/${id}` : null;
+    await apiClient.delete<null>(url);
+  }
+
+  // Fillers
+  public async getFillers(): Promise<FillerAssetItem[]> {
+    const items = await apiClient.get<FillerAssetItem[]>(env.adminFillersApiUrl);
+    return items.map((item) => normalizeCanvasElement(item, 140));
+  }
+
+  public async createFiller(payload: FillerAssetFormPayload): Promise<FillerAssetItem> {
+    const body: FillerAssetFormPayload = {
+      ...payload,
+      defaultHeightPx:
+        typeof payload.defaultHeightPx === 'number' && !Number.isNaN(payload.defaultHeightPx)
+          ? payload.defaultHeightPx
+          : 140,
+    };
+    const created = await apiClient.post<FillerAssetItem>(env.adminFillersApiUrl, body);
+    return normalizeCanvasElement(created, 140);
+  }
+
+  public async updateFiller(
+    id: string,
+    payload: FillerAssetFormPayload
+  ): Promise<FillerAssetItem> {
+    const url = env.adminFillersApiUrl ? `${env.adminFillersApiUrl}/${id}` : null;
+    const body: FillerAssetFormPayload = {
+      ...payload,
+      defaultHeightPx:
+        typeof payload.defaultHeightPx === 'number' && !Number.isNaN(payload.defaultHeightPx)
+          ? payload.defaultHeightPx
+          : 140,
+    };
+    const updated = await apiClient.put<FillerAssetItem>(url, body);
+    return normalizeCanvasElement(updated, 140);
+  }
+
+  public async toggleFillerStatus(id: string, isActive: boolean): Promise<FillerAssetItem> {
+    const url = env.adminFillersApiUrl ? `${env.adminFillersApiUrl}/${id}/status` : null;
+    const updated = await apiClient.patch<FillerAssetItem>(url, { isActive });
+    return normalizeCanvasElement(updated, 140);
+  }
+
+  public async deleteFiller(id: string): Promise<void> {
+    const url = env.adminFillersApiUrl ? `${env.adminFillersApiUrl}/${id}` : null;
+    await apiClient.delete<null>(url);
+  }
+
+  // Others
+  public async getOthers(): Promise<OtherAssetItem[]> {
+    const items = await apiClient.get<OtherAssetItem[]>(env.adminOthersApiUrl);
+    return items.map((item) => normalizeCanvasElement(item, 120));
+  }
+
+  public async createOther(payload: OtherAssetFormPayload): Promise<OtherAssetItem> {
+    const body: OtherAssetFormPayload = {
+      ...payload,
+      defaultHeightPx:
+        typeof payload.defaultHeightPx === 'number' && !Number.isNaN(payload.defaultHeightPx)
+          ? payload.defaultHeightPx
+          : 120,
+    };
+    const created = await apiClient.post<OtherAssetItem>(env.adminOthersApiUrl, body);
+    return normalizeCanvasElement(created, 120);
+  }
+
+  public async updateOther(id: string, payload: OtherAssetFormPayload): Promise<OtherAssetItem> {
+    const url = env.adminOthersApiUrl ? `${env.adminOthersApiUrl}/${id}` : null;
+    const body: OtherAssetFormPayload = {
+      ...payload,
+      defaultHeightPx:
+        typeof payload.defaultHeightPx === 'number' && !Number.isNaN(payload.defaultHeightPx)
+          ? payload.defaultHeightPx
+          : 120,
+    };
+    const updated = await apiClient.put<OtherAssetItem>(url, body);
+    return normalizeCanvasElement(updated, 120);
+  }
+
+  public async toggleOtherStatus(id: string, isActive: boolean): Promise<OtherAssetItem> {
+    const url = env.adminOthersApiUrl ? `${env.adminOthersApiUrl}/${id}/status` : null;
+    const updated = await apiClient.patch<OtherAssetItem>(url, { isActive });
+    return normalizeCanvasElement(updated, 120);
+  }
+
+  public async deleteOther(id: string): Promise<void> {
+    const url = env.adminOthersApiUrl ? `${env.adminOthersApiUrl}/${id}` : null;
     await apiClient.delete<null>(url);
   }
 
