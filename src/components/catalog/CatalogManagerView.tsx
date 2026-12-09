@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pencil, Search, Trash2 } from 'lucide-react';
+import { Layers, Pencil, Search, Trash2 } from 'lucide-react';
 import { AMBIENT_MEDIA } from '../../config/ambientMedia';
 import { useAdmin } from '../../context/AdminContext';
 import { cn } from '../../lib/utils';
@@ -8,6 +8,7 @@ import { formatRupiah } from '../../utils/formatters';
 import { ConfirmDeleteDialog } from '../common/ConfirmDeleteDialog';
 import { EmptyOrErrorState } from '../common/EmptyOrErrorState';
 import { PageContextBanner } from '../common/PageContextBanner';
+import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
@@ -188,6 +189,27 @@ export const CatalogManagerView: React.FC = () => {
                   <p className="text-xs text-muted-foreground mt-1.5 tabular-nums">
                     {totalStems} tangkai ({product.flowersIncluded.length} jenis bunga)
                   </p>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {product.builderPreset &&
+                    (product.builderPreset.wrappingId ||
+                      product.builderPreset.items.length > 0) ? (
+                      <Badge
+                        variant="secondary"
+                        className="text-[11px] font-medium gap-1 bg-accent/15 text-accent border-transparent"
+                      >
+                        <Layers className="w-3 h-3" />
+                        <span>Preset 2D ({product.builderPreset.items.length} item)</span>
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="text-[11px] font-normal text-muted-foreground"
+                      >
+                        Belum ada preset 2D
+                      </Badge>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-3 mt-3 border-t border-border min-w-0">

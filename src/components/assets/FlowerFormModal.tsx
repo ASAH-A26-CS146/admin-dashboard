@@ -4,7 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { useAdmin } from '../../context/AdminContext';
-import { CanvasElementAssetType } from '../../types/admin.types';
+import { CanvasElementAssetType, MediaUploadFolder } from '../../types/admin.types';
 import { ImageUploaderField } from '../common/ImageUploaderField';
 import { ResponsiveFormContainer } from '../common/ResponsiveFormContainer';
 import { Input } from '../ui/input';
@@ -24,6 +24,7 @@ const ASSET_TYPE_CONFIG: Record<
     pricePlaceholder: string;
     defaultPrice: number;
     defaultHeightPx: number;
+    uploadFolder: MediaUploadFolder;
     activeHint: string;
     saveErrorFallback: string;
   }
@@ -38,6 +39,7 @@ const ASSET_TYPE_CONFIG: Record<
     pricePlaceholder: 'Rp15.000',
     defaultPrice: 15000,
     defaultHeightPx: 150,
+    uploadFolder: 'flowers',
     activeHint: 'Pelanggan hanya dapat memilih bunga yang berstatus aktif.',
     saveErrorFallback: 'Gagal menyimpan aset bunga.',
   },
@@ -51,6 +53,7 @@ const ASSET_TYPE_CONFIG: Record<
     pricePlaceholder: 'Rp10.000',
     defaultPrice: 10000,
     defaultHeightPx: 140,
+    uploadFolder: 'fillers',
     activeHint: 'Pelanggan hanya dapat memilih filler yang berstatus aktif.',
     saveErrorFallback: 'Gagal menyimpan aset filler.',
   },
@@ -64,6 +67,7 @@ const ASSET_TYPE_CONFIG: Record<
     pricePlaceholder: 'Rp12.000',
     defaultPrice: 12000,
     defaultHeightPx: 120,
+    uploadFolder: 'others',
     activeHint: 'Pelanggan hanya dapat memilih elemen pelengkap yang berstatus aktif.',
     saveErrorFallback: 'Gagal menyimpan aset other.',
   },
@@ -211,7 +215,7 @@ export const FlowerFormModal: React.FC = () => {
               label={config.imageLabel}
               value={field.value}
               onChange={field.onChange}
-              folder="flowers"
+              folder={config.uploadFolder}
               requireTransparentFormat
               previewAspect="square"
               helperText="Gunakan gambar PNG atau WEBP berlatar transparan agar menyatu rapi di kanvas."

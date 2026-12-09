@@ -12,6 +12,7 @@ export interface AdminAppEnvConfig {
   adminWorkshopsApiUrl: string | null;
   adminSettingsApiUrl: string | null;
   adminUploadApiUrl: string | null;
+  aiHealthApiUrl: string | null;
   apiTimeoutMs: number;
 }
 
@@ -78,7 +79,13 @@ export interface AdminAuthSessionResponse {
   admin: AdminProfile;
 }
 
-export type MediaUploadFolder = 'flowers' | 'wrappings' | 'catalog' | 'workshops';
+export type MediaUploadFolder =
+  | 'flowers'
+  | 'fillers'
+  | 'others'
+  | 'wrappings'
+  | 'catalog'
+  | 'workshops';
 
 export interface MediaUploadResponse {
   url: string;
@@ -142,9 +149,26 @@ export type WrappingAssetFormPayload = Omit<WrappingAssetItem, 'id' | 'updatedAt
 export type CreateWrappingPayload = WrappingAssetFormPayload;
 export type UpdateWrappingPayload = WrappingAssetFormPayload;
 
-export interface KatalogFlowerComposition {
+export interface FlowerIncludedItem {
   name: string;
   quantity: number;
+}
+
+export type KatalogFlowerComposition = FlowerIncludedItem;
+
+export interface BuilderPresetItem {
+  type: 'flower' | 'filler' | 'other';
+  assetId: string;
+  x: number;
+  y: number;
+  scale?: number;
+  rotation?: number;
+  zIndex?: number;
+}
+
+export interface BuilderPreset {
+  wrappingId?: string | null;
+  items: BuilderPresetItem[];
 }
 
 export interface KatalogProduct {
@@ -160,9 +184,10 @@ export interface KatalogProduct {
   category: string;
   occasion: string[];
   tags: string[];
-  flowersIncluded: KatalogFlowerComposition[];
+  flowersIncluded: FlowerIncludedItem[];
   wrappingColor: string;
   size: string;
+  builderPreset?: BuilderPreset | null;
   isActive: boolean;
   updatedAt: string;
 }
@@ -215,3 +240,10 @@ export interface AdminStoreSettings {
 }
 
 export type AdminStoreSettingsPayload = Omit<AdminStoreSettings, 'updatedAt'>;
+
+export interface AiHealthStatus {
+  status: string;
+  model_loaded?: boolean;
+  catalog_source?: string;
+  catalog_count?: number;
+}

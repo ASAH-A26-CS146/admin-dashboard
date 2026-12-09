@@ -128,15 +128,17 @@ class ApiClient {
       if (!response.ok || (parsedJson && !parsedJson.success)) {
         const fallbackByStatus =
           response.status === 409
-            ? 'Data bentrok dengan data yang sudah ada (misal slug sudah digunakan).'
+            ? 'Slug produk sudah digunakan. Gunakan slug lain yang unik.'
             : response.status === 413
-            ? 'Ukuran file melebihi batas maksimum 5 MB.'
+            ? 'Ukuran file melebihi batas maksimum 5 MB. Kompres gambar terlebih dahulu lalu coba lagi.'
             : response.status === 415
-            ? 'Format file tidak didukung untuk folder tujuan.'
+            ? 'Format file tidak didukung. Aset kanvas wajib menggunakan gambar PNG atau WEBP berlatar transparan.'
             : response.status === 422
             ? 'Data yang dikirim belum memenuhi aturan validasi.'
             : response.status === 429
             ? 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.'
+            : response.status === 503
+            ? 'Layanan sementara tidak tersedia. Silakan coba lagi beberapa saat lagi.'
             : `Permintaan gagal dengan kode status ${response.status}.`;
 
         const message = parsedJson?.message || fallbackByStatus;

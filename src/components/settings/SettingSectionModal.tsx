@@ -261,6 +261,9 @@ export const SettingSectionModal: React.FC<SettingSectionModalProps> = ({
                 Pratinjau tautan: https://wa.me/{sanitizedWaPreview}
               </p>
             )}
+            <p className="text-xs text-muted-foreground">
+              Nomor ini juga dipakai otomatis sebagai tombol fallback WhatsApp saat layanan AI sedang sibuk atau offline.
+            </p>
             {profileForm.formState.errors.whatsappNumber && (
               <p className="text-xs text-destructive">
                 {profileForm.formState.errors.whatsappNumber.message}

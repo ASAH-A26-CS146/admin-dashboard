@@ -34,6 +34,8 @@ function resolveEndpointUrl(
   return `${baseUrl}${cleanPath}`;
 }
 
+const DEFAULT_API_BASE_URL = 'https://apibloom.perdfolio.space/api/v1';
+
 function createEnvConfig(): AdminAppEnvConfig {
   const rawMode = import.meta.env.MODE;
   const appEnv: AdminAppEnvConfig['appEnv'] =
@@ -42,7 +44,7 @@ function createEnvConfig(): AdminAppEnvConfig {
   const isDev = appEnv === 'development';
   const isProd = appEnv === 'production';
 
-  const apiBaseUrl = sanitizeHttpUrl(import.meta.env.VITE_API_BASE_URL);
+  const apiBaseUrl = sanitizeHttpUrl(import.meta.env.VITE_API_BASE_URL) ?? DEFAULT_API_BASE_URL;
 
   const adminAuthApiUrl = resolveEndpointUrl(
     import.meta.env.VITE_ADMIN_AUTH_API_URL,
@@ -89,6 +91,11 @@ function createEnvConfig(): AdminAppEnvConfig {
     apiBaseUrl,
     '/admin/media/upload'
   );
+  const aiHealthApiUrl = resolveEndpointUrl(
+    import.meta.env.VITE_AI_HEALTH_API_URL,
+    apiBaseUrl,
+    '/ai/health'
+  );
 
   const apiTimeoutMs = parseTimeoutMs(import.meta.env.VITE_API_TIMEOUT_MS, 15000);
 
@@ -106,6 +113,7 @@ function createEnvConfig(): AdminAppEnvConfig {
     adminWorkshopsApiUrl,
     adminSettingsApiUrl,
     adminUploadApiUrl,
+    aiHealthApiUrl,
     apiTimeoutMs,
   });
 }

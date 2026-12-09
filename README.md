@@ -44,7 +44,7 @@ Semua perubahan yang dilakukan di dashboard ini langsung terhubung ke Backend RE
   - **Others**: atur aksesori tambahan (pita, topper, boneka mini, dsb.) dengan tinggi default kanvas `120 px`, harga per item, dan gambar transparan.
   - **Kertas Wrapping**: atur harga dasar, opasitas lapisan depan (`frontLayerOpacity` `0`–`1`), serta gambar dua lapis (lapisan depan dan belakang) agar buket terlihat realistis di kanvas.
 - **Manajemen Katalog Produk**
-  Tambah, ubah, dan nonaktifkan koleksi buket siap pesan lengkap dengan harga normal, harga diskon, *slug*, kategori, *occasion*, tag pencarian, komposisi bunga, warna *wrapping*, dan ukuran. Data katalog ini juga dipakai sebagai referensi rekomendasi AI.
+  Tambah, ubah, dan nonaktifkan koleksi buket siap pesan lengkap dengan harga normal, harga diskon, *slug*, kategori dinamis, *occasion*, tag pencarian, komposisi bunga resmi (terhubung ke aset bunga), warna *wrapping*, ukuran, serta konfigurasi opsional **2D Builder Preset** (`wrappingId` dan daftar item kanvas) lengkap dengan tombol *auto-generate*. Data katalog ini juga dipakai sebagai referensi rekomendasi AI.
 - **Manajemen Workshop**
   Atur jadwal kelas merangkai bunga mulai dari judul, gambar *banner*, deskripsi, tanggal & jam, lokasi studio, harga tiket, hingga daftar fasilitas yang didapatkan peserta.
 - **Pengaturan Toko & Konfigurasi AI**
@@ -166,6 +166,7 @@ Semua variabel environment wajib diawali dengan `VITE_` agar terbaca oleh Vite. 
 | `VITE_ADMIN_WORKSHOPS_API_URL` | Tidak | *Override* endpoint workshop (default: `<BASE_URL>/admin/workshops`) |
 | `VITE_ADMIN_SETTINGS_API_URL` | Tidak | *Override* endpoint pengaturan toko & AI (default: `<BASE_URL>/admin/settings`) |
 | `VITE_ADMIN_UPLOAD_API_URL` | Tidak | *Override* endpoint upload media (default: `<BASE_URL>/admin/media/upload`) |
+| `VITE_AI_HEALTH_API_URL` | Tidak | *Override* endpoint status kesehatan layanan AI (default: `<BASE_URL>/ai/health`) |
 
 ---
 
@@ -204,7 +205,8 @@ Seluruh endpoint (kecuali login) menyertakan header `Authorization: Bearer <toke
 | **Katalog** | `/admin/catalog` | CRUD produk buket siap pesan |
 | **Workshop** | `/admin/workshops` | CRUD jadwal kelas merangkai bunga |
 | **Pengaturan** | `/admin/settings` | Ambil & perbarui profil toko, aturan harga AI, dan ChatBot |
-| **Upload Media** | `/admin/media/upload` | Unggah gambar (`multipart/form-data`) ke folder `flowers`, `wrappings`, `catalog`, atau `workshops` |
+| **Upload Media** | `/admin/media/upload` | Unggah gambar (`multipart/form-data`) ke folder `flowers`, `fillers`, `others`, `wrappings`, `catalog`, atau `workshops` |
+| **AI Health** | `/ai/health` | Cek status koneksi layanan AI (`200 OK` / `503`) dan jumlah produk katalog yang terbaca AI |
 
 ---
 
