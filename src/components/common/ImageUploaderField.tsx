@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle, Image as ImageIcon, Link2, Loader2, Upload } from 'lucide-react';
+import { AlertTriangle, Image as ImageIcon, Link2, Loader2, Upload, X } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { MediaUploadFolder } from '../../types/admin.types';
 import {
@@ -23,6 +23,7 @@ interface ImageUploaderFieldProps {
   previewAspect?: 'square' | 'portrait' | 'landscape';
   helperText?: string;
   placeholder?: string;
+  allowClear?: boolean;
   onDimensionsChange?: (dims: ImageDimensions | null) => void;
   error?: string;
 }
@@ -36,6 +37,7 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
   previewAspect = 'square',
   helperText,
   placeholder = 'https://cdn.bloomcraft.id/...',
+  allowClear = false,
   onDimensionsChange,
   error,
 }) => {
@@ -236,21 +238,36 @@ export const ImageUploaderField: React.FC<ImageUploaderFieldProps> = ({
       {error && <p className="text-xs text-destructive break-words">{error}</p>}
 
       {value ? (
-        <div
-          className={cn(
-            'rounded-md border border-border overflow-hidden flex items-center justify-center',
-            requireTransparentFormat ? 'checkerboard-bg' : 'bg-muted',
-            previewClass
-          )}
-        >
-          <img
-            src={value}
-            alt={label}
+        <div className="space-y-1.5">
+          <div
             className={cn(
-              'w-full h-full',
-              requireTransparentFormat ? 'object-contain p-2' : 'object-cover'
+              'rounded-md border border-border overflow-hidden flex items-center justify-center',
+              requireTransparentFormat ? 'checkerboard-bg' : 'bg-muted',
+              previewClass
             )}
-          />
+          >
+            <img
+              src={value}
+              alt={label}
+              className={cn(
+                'w-full h-full',
+                requireTransparentFormat ? 'object-contain p-2' : 'object-cover'
+              )}
+            />
+          </div>
+          {allowClear && (
+            <button
+              type="button"
+              onClick={() => {
+                setUploadError(null);
+                onChange('');
+              }}
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Hapus gambar</span>
+            </button>
+          )}
         </div>
       ) : (
         <div

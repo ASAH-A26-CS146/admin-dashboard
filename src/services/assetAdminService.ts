@@ -32,8 +32,13 @@ function normalizeWrappingAsset(item: WrappingAssetItem): WrappingAssetItem {
     typeof rawOpacity === 'number' && !Number.isNaN(rawOpacity)
       ? Math.min(1, Math.max(0, rawOpacity))
       : 1;
+  const thumbnailUrl =
+    typeof item.thumbnailUrl === 'string' && item.thumbnailUrl.trim()
+      ? item.thumbnailUrl.trim()
+      : null;
   return {
     ...item,
+    thumbnailUrl,
     frontLayerOpacity,
   };
 }

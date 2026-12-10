@@ -483,19 +483,30 @@ export const AssetsManagerView: React.FC = () => {
                   >
                     <div className="min-w-0">
                       <div className="relative aspect-[4/5] w-full checkerboard-bg rounded-md overflow-hidden border border-border flex items-center justify-center">
-                        <img
-                          src={wrapping.backImageUrl}
-                          alt={`${wrapping.name} belakang`}
-                          className="absolute inset-0 w-full h-full object-contain p-3 z-[1]"
-                          loading="lazy"
-                        />
-                        <img
-                          src={wrapping.frontImageUrl}
-                          alt={`${wrapping.name} depan`}
-                          style={{ opacity: wrapping.frontLayerOpacity ?? 1 }}
-                          className="absolute inset-0 w-full h-full object-contain p-3 z-[2]"
-                          loading="lazy"
-                        />
+                        {wrapping.thumbnailUrl ? (
+                          <img
+                            src={wrapping.thumbnailUrl}
+                            alt={`Thumbnail ${wrapping.name}`}
+                            className="w-full h-full object-contain p-3"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <>
+                            <img
+                              src={wrapping.backImageUrl}
+                              alt={`${wrapping.name} belakang`}
+                              className="absolute inset-0 w-full h-full object-contain p-3 z-[1]"
+                              loading="lazy"
+                            />
+                            <img
+                              src={wrapping.frontImageUrl}
+                              alt={`${wrapping.name} depan`}
+                              style={{ opacity: wrapping.frontLayerOpacity ?? 1 }}
+                              className="absolute inset-0 w-full h-full object-contain p-3 z-[2]"
+                              loading="lazy"
+                            />
+                          </>
+                        )}
                       </div>
 
                       <h3 className="text-[15px] font-semibold text-foreground line-clamp-2 break-words leading-snug mt-3">

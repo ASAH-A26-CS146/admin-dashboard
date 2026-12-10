@@ -23,6 +23,7 @@ const wrappingSchema = z.object({
     .min(0, 'Harga tidak boleh negatif'),
   backImageUrl: z.string().trim().min(1, 'Gambar layer belakang wajib diisi'),
   frontImageUrl: z.string().trim().min(1, 'Gambar layer depan wajib diisi'),
+  thumbnailUrl: z.string().trim(),
   frontLayerOpacity: z
     .number({ error: 'Opasitas lapisan depan wajib berupa angka' })
     .min(0, 'Opasitas minimal 0')
@@ -60,6 +61,7 @@ export const WrappingFormModal: React.FC = () => {
       basePrice: 25000,
       backImageUrl: '',
       frontImageUrl: '',
+      thumbnailUrl: '',
       frontLayerOpacity: 1,
       isActive: true,
     },
@@ -73,6 +75,7 @@ export const WrappingFormModal: React.FC = () => {
         basePrice: editingWrapping.basePrice,
         backImageUrl: editingWrapping.backImageUrl,
         frontImageUrl: editingWrapping.frontImageUrl,
+        thumbnailUrl: editingWrapping.thumbnailUrl || '',
         frontLayerOpacity:
           typeof editingWrapping.frontLayerOpacity === 'number'
             ? editingWrapping.frontLayerOpacity
@@ -85,6 +88,7 @@ export const WrappingFormModal: React.FC = () => {
         basePrice: 25000,
         backImageUrl: '',
         frontImageUrl: '',
+        thumbnailUrl: '',
         frontLayerOpacity: 1,
         isActive: true,
       });
@@ -107,6 +111,7 @@ export const WrappingFormModal: React.FC = () => {
         basePrice: values.basePrice,
         backImageUrl: values.backImageUrl.trim(),
         frontImageUrl: values.frontImageUrl.trim(),
+        thumbnailUrl: values.thumbnailUrl.trim() || null,
         frontLayerOpacity: Number(values.frontLayerOpacity.toFixed(2)),
         isActive: values.isActive,
       };
@@ -303,6 +308,24 @@ export const WrappingFormModal: React.FC = () => {
                 )}
               </div>
             </div>
+
+            <Controller
+              control={control}
+              name="thumbnailUrl"
+              render={({ field }) => (
+                <ImageUploaderField
+                  label="Thumbnail preview gabungan (opsional)"
+                  value={field.value}
+                  onChange={field.onChange}
+                  folder="wrappings"
+                  requireTransparentFormat
+                  previewAspect="portrait"
+                  allowClear
+                  helperText="Opsional. Kosongkan jika ingin pratinjau kartu menggabungkan layer belakang dan depan otomatis."
+                  error={errors.thumbnailUrl?.message}
+                />
+              )}
+            />
 
             <div className="flex items-center justify-between gap-3 rounded-md border border-border p-3.5 bg-muted/40">
               <div className="flex-1 min-w-0 pr-2">

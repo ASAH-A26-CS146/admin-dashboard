@@ -139,6 +139,7 @@ export interface WrappingAssetItem {
   name: string;
   frontImageUrl: string;
   backImageUrl: string;
+  thumbnailUrl: string | null;
   frontLayerOpacity: number;
   basePrice: number;
   isActive: boolean;
