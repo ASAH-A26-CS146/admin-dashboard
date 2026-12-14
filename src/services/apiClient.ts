@@ -1,3 +1,4 @@
+import axios, { AxiosInstance } from 'axios';
 import { env } from '../config/env';
 import { ApiClientError, ApiResponseEnvelope } from '../types/admin.types';
 
@@ -5,13 +6,28 @@ const AUTH_TOKEN_STORAGE_KEY = 'bloomcraft_admin_auth_token_v1';
 
 type UnauthorizedCallback = () => void;
 
-interface RequestOptions extends RequestInit {
+interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  headers?: Record<string, string>;
   isMultipart?: boolean;
   skipAuth?: boolean;
 }
 
 class ApiClient {
   private unauthorizedHandler: UnauthorizedCallback | null = null;
+  private http: AxiosInstance;
+
+  constructor() {
+    this.http = axios.create({
+      timeout: env.apiTimeoutMs,
+      headers: {
+        Accept: 'application/json',
+      },
+      validateStatus: () => true,
+      transformResponse: [(data: unknown) => data],
+    });
+  }
 
   public getAuthToken(): string | null {
     try {
@@ -56,39 +72,38 @@ class ApiClient {
       );
     }
 
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => {
-      controller.abort();
-    }, env.apiTimeoutMs);
-
     const token = options.skipAuth ? null : this.getAuthToken();
-    const headers = new Headers(options.headers || {});
-    headers.set('Accept', 'application/json');
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...(options.headers || {}),
+    };
 
-    if (!options.isMultipart && !headers.has('Content-Type')) {
-      headers.set('Content-Type', 'application/json');
+    if (!options.isMultipart && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
     }
 
-    if (token && !headers.has('Authorization')) {
-      headers.set('Authorization', `Bearer ${token}`);
+    if (token && !headers.Authorization) {
+      headers.Authorization = `Bearer ${token}`;
     }
 
     try {
-      const response = await fetch(url, {
-        ...options,
+      const response = await this.http.request<string>({
+        url,
+        method: options.method || 'GET',
         headers,
-        signal: controller.signal,
+        data: options.body,
+        timeout: env.apiTimeoutMs,
       });
 
-      window.clearTimeout(timeoutId);
-
+      const isOk = response.status >= 200 && response.status < 300;
       let parsedJson: ApiResponseEnvelope<T> | null = null;
-      const contentLength = response.headers.get('content-length');
-      const hasBody = response.status !== 204 && contentLength !== '0';
+      const rawText = typeof response.data === 'string' ? response.data : '';
+      const contentLength = response.headers?.['content-length'];
+      const hasBody = response.status !== 204 && contentLength !== '0' && rawText.trim().length > 0;
 
       if (hasBody) {
         try {
-          parsedJson = (await response.json()) as ApiResponseEnvelope<T>;
+          parsedJson = JSON.parse(rawText) as ApiResponseEnvelope<T>;
         } catch {
           if (response.status === 401) {
             if (!options.skipAuth) {
@@ -125,7 +140,7 @@ class ApiClient {
         throw new ApiClientError(message, 'UNAUTHORIZED', 401, false);
       }
 
-      if (!response.ok || (parsedJson && !parsedJson.success)) {
+      if (!isOk || (parsedJson && !parsedJson.success)) {
         const fallbackByStatus =
           response.status === 409
             ? 'Slug produk sudah digunakan. Gunakan slug lain yang unik.'
@@ -156,13 +171,14 @@ class ApiClient {
 
       return (parsedJson ? parsedJson.data : null) as T;
     } catch (err) {
-      window.clearTimeout(timeoutId);
-
       if (err instanceof ApiClientError) {
         throw err;
       }
 
-      if (err instanceof DOMException && err.name === 'AbortError') {
+      if (
+        axios.isAxiosError(err) &&
+        (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT' || err.code === 'ERR_CANCELED')
+      ) {
         throw new ApiClientError(
           'Waktu tunggu permintaan habis (timeout). Silakan coba lagi.',
           'TIMEOUT',
@@ -191,7 +207,7 @@ class ApiClient {
   ): Promise<T> {
     return this.request<T>(url, {
       method: 'POST',
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body,
       skipAuth: options?.skipAuth,
     });
   }
@@ -199,14 +215,14 @@ class ApiClient {
   public async put<T>(url: string | null, body: unknown): Promise<T> {
     return this.request<T>(url, {
       method: 'PUT',
-      body: JSON.stringify(body),
+      body,
     });
   }
 
   public async patch<T>(url: string | null, body: unknown): Promise<T> {
     return this.request<T>(url, {
       method: 'PATCH',
-      body: JSON.stringify(body),
+      body,
     });
   }
 
