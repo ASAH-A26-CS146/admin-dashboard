@@ -23,6 +23,8 @@ const DONUT_TONES = [
   'hsl(263 72% 76%)',
   'hsl(330 62% 66%)',
   'hsl(263 58% 66%)',
+  'hsl(342 75% 68%)',
+  'hsl(280 65% 68%)',
 ];
 
 interface ComputedSegment {
@@ -33,7 +35,6 @@ interface ComputedSegment {
   color: string;
   targetLength: number;
   dashOffset: number;
-  isOtherGroup: boolean;
 }
 
 export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
@@ -59,62 +60,24 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
   const { segments, totalCategoryCount } = useMemo(() => {
     const normalized = categories
       .filter((item) => item && (item.count > 0 || item.name.trim().length > 0))
-      .map((item, idx) => ({
+      .map((item) => ({
         name: item.name.trim() || 'Tanpa kategori',
         count: Math.max(0, item.count),
         percentage: Math.max(0, item.percentage),
-        rawIndex: idx,
       }))
       .sort((a, b) => b.count - a.count);
-
-    let grouped: Array<{
-      name: string;
-      count: number;
-      percentage: number;
-      isOtherGroup: boolean;
-    }> = [];
-
-    if (normalized.length > 5) {
-      const topFive = normalized.slice(0, 5).map((item) => ({
-        name: item.name,
-        count: item.count,
-        percentage: item.percentage,
-        isOtherGroup: false,
-      }));
-
-      const overflowItems = normalized.slice(5);
-      const overflowCount = overflowItems.reduce((sum, item) => sum + item.count, 0);
-      const overflowPercentage = overflowItems.reduce((sum, item) => sum + item.percentage, 0);
-
-      grouped = [
-        ...topFive,
-        {
-          name: 'Lainnya',
-          count: overflowCount,
-          percentage: Math.min(100, overflowPercentage),
-          isOtherGroup: true,
-        },
-      ];
-    } else {
-      grouped = normalized.map((item) => ({
-        name: item.name,
-        count: item.count,
-        percentage: item.percentage,
-        isOtherGroup: false,
-      }));
-    }
 
     const denominator =
       totalProducts > 0
         ? totalProducts
-        : grouped.reduce((sum, item) => sum + item.count, 0);
+        : normalized.reduce((sum, item) => sum + item.count, 0);
 
-    const visibleSegmentsCount = grouped.filter((g) => g.count > 0).length;
+    const visibleSegmentsCount = normalized.filter((g) => g.count > 0).length;
     const gapAllowance =
       visibleSegmentsCount > 1 ? Math.min(8, visibleSegmentsCount * 3.5) : 0;
 
     let cumulativeFraction = 0;
-    const computed: ComputedSegment[] = grouped.map((item, idx) => {
+    const computed: ComputedSegment[] = normalized.map((item, idx) => {
       const fraction = denominator > 0 ? item.count / denominator : 0;
       const rawLength = fraction * circumference;
       const adjustedLength =
@@ -124,9 +87,7 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
       const dashOffset = -cumulativeFraction * circumference;
       cumulativeFraction += fraction;
 
-      const color = item.isOtherGroup
-        ? DONUT_TONES[DONUT_TONES.length - 1]
-        : DONUT_TONES[idx % DONUT_TONES.length];
+      const color = DONUT_TONES[idx % DONUT_TONES.length];
 
       const safeSlug = item.name
         .toLowerCase()
@@ -141,11 +102,10 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
         color,
         targetLength: adjustedLength,
         dashOffset,
-        isOtherGroup: item.isOtherGroup,
       };
     });
 
-    const sumCount = grouped.reduce((sum, item) => sum + item.count, 0);
+    const sumCount = normalized.reduce((sum, item) => sum + item.count, 0);
     return {
       segments: computed,
       totalCategoryCount: totalProducts > 0 ? totalProducts : sumCount,
@@ -321,7 +281,10 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
                           style={{ backgroundColor: seg.color }}
                           aria-hidden="true"
                         />
-                        <span className="text-xs sm:text-[13px] font-medium text-foreground truncate min-w-0">
+                        <span
+                          title={seg.name}
+                          className="text-xs sm:text-[13px] font-medium text-foreground truncate min-w-0"
+                        >
                           {seg.name}
                         </span>
                       </div>
