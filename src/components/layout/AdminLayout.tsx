@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
+  BarChart3,
   Calendar,
+  ExternalLink,
   Flower2,
   LayoutDashboard,
   LogOut,
@@ -82,6 +84,23 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             </button>
           );
         })}
+
+        <div className="pt-2">
+          <Separator className="mb-2" />
+          <a
+            href="https://bloomcraft-ds.streamlit.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMobileNavOpen(false)}
+            className="w-full min-h-[42px] px-3 py-2 rounded-md flex items-center gap-3 text-sm text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <span className="text-primary">
+              <BarChart3 className="w-4 h-4 shrink-0" />
+            </span>
+            <span className="truncate flex-1 min-w-0">Analitik Streamlit</span>
+            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+          </a>
+        </div>
       </nav>
 
       <div className="shrink-0 p-3 space-y-2.5">

@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
 import {
+  BarChart3,
   Calendar,
+  ExternalLink,
   Flower2,
   Layers,
   Plus,
@@ -367,6 +369,23 @@ export const DashboardOverviewView: React.FC = () => {
             >
               <Plus className="w-4 h-4 text-accent" />
               <span>Tambah workshop</span>
+            </Button>
+            <Button
+              asChild
+              variant="default"
+              className="w-full sm:col-span-2 justify-between"
+            >
+              <a
+                href="https://bloomcraft-ds.streamlit.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <BarChart3 className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Buka Dashboard Analitik (Streamlit)</span>
+                </span>
+                <ExternalLink className="w-4 h-4 shrink-0" />
+              </a>
             </Button>
           </div>
         </Card>
